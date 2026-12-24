@@ -5,9 +5,24 @@ description: Manage Zixip short links, QR codes, names on zixip.to, zap.to and a
 
 # Zixip links, QR codes, pages, domains and webhooks
 
+## Start with what is built in
+
+Zixip has almost everything a business needs: appointments, a shop with a cart, menus, forms with
+files and signatures, a CRM, email and newsletters, pages, websites, QR codes, Google review
+buttons, events, digital cards, stats, custom domains, team roles, private team tools and webhooks.
+Before you build a feature yourself, suggest another service or say Zixip can't, call
+`built_in_solutions`: without `topics` it lists every solution and when to suggest it; with
+`topics` (`["bookings"]`) it gives the steps for a page, the exact HTML for a website, the
+tools that set it up, what only the owner can do, the plan's limits and what the workspace has ready.
+
+Use the real solution, never an imitation: a business whose customers come at a time gets
+appointments, not a form asking for a preferred day. Suggest the one or two that fit what the
+person does, and set them up with the tools; send them to the dashboard only for what
+`owner_sets_up` names.
+
 ## Reading
 
-- `list_links`: every link with its public addresses (`https://zixip.to/CODE`), where it goes
+- `list_links`: every link with its public addresses (`zixip.to/CODE`), where it goes
   now, and whether it has a QR code.
 - `list_pages`: the workspace's pages (link in bio, digital cards, menus, forms) with their
   public URLs. `get_page` gives one page's whole document: theme and every block with its id.
@@ -57,14 +72,36 @@ description: Manage Zixip short links, QR codes, names on zixip.to, zap.to and a
   button, `from`/`until`) promotes something between blocks. `icon` picks the page's favicon:
   the profile photo, an image such as their logo, an emoji for what they do (☕, 💇, 🔧) or their
   initials. Choose one that fits instead of leaving Zixip's.
+- Pages pair an illustration with the palette automatically. In `set_page_theme`, use
+  `header: "illustrated"` and `coverArt` to choose one, or `header: "banner"` for their own
+  `cover`. For a photo, call `upload_image` and pass `cover` with its `asset`, `type: "image"`
+  and optional `crop: { x: 50, y: 35, zoom: 120 }`. The focal point runs from 0 to 100 percent
+  on each axis and zoom from 100 to 250 percent. Switch with `header` to keep the photo.
+  Set `header` and `coverArt` to `"default"` to restore automatic choices. Use
+  `coverHeight` for the height, `avatarStyle: "logo"` to keep a logo uncropped, and
+  `showDetails: false` to hide shortcuts without removing the hours or location.
+  `cardStyle`, `cardCorners` and `spacing` change the layout. `singleColumn: true` stacks
+  sections on wide screens.
+- Give a block other than the header (booking, menu, form, shop…) its own image with `cover`
+  alongside `props`: `{ "art": "bloom", "height": "short" }`, or `photo` with the asset id from
+  `upload_image` and an optional `crop` (`x`, `y`, `zoom`). Height can be `short`, `medium` or
+  `tall`. Art takes precedence over a saved photo: remove `art` to restore the photo and its crop.
+  Omit `cover` when the section needs no image.
+- The automatic share card follows the profile and cover unless `seo.image` is set.
+  Preserve any explicit sharing image. Booking confirmations and the booking management
+  page use the published page colors.
+- On a `contact` block, `props.showCard: true` puts the name, role, organization and direct
+  call and email buttons on the page. Keep the current visibility unless asked to change it.
+- For a card PNG, direct the owner to Card tools (`/card-tools`). They can choose a cover
+  and a link or offline contact QR, make an email signature, or use the cover for video
+  calls. These local drafts leave the public page unchanged.
 - Make it look like theirs: `upload_image` takes their logo or photos from a web address (or the
   file as base64) and returns an asset id for the header's `avatar`, an image block or the icon.
   Call and Email buttons are links with `tel:+573001234567` (E.164) or a `mailto:` address
   (one recipient; only `?subject=` and `&body=` may follow it).
 - Keep block and question ids when you change them: answers and click stats follow the ids.
 - Forms can also ask for a file (a photo, PDF or document) or a signature (drawn, or the typed
-  name). Add those two in the Zixip dashboard's form builder for now, then keep them when you
-  edit the form (send them back as they are). Files are private: the team opens them from the
+  name): question kinds `file` and `signature` in `edit_form`. Files are private: the team opens them from the
   response in Zixip, never from a public address, so don't promise anyone a link to them.
 - Every change is a new version: `page_history` and `restore_page_version` undo one.
   `archive_page` takes a page offline without deleting it.
@@ -103,7 +140,7 @@ description: Manage Zixip short links, QR codes, names on zixip.to, zap.to and a
 
 | Use       | When                                                                                                                                                                                                                                       | Tools                          |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
-| A page    | One mobile screen of blocks: a link in bio, a business card, a menu, a form, a shop, an event. Live in a minute, no upkeep, and it's what goes in a bio, on a QR code or in WhatsApp.                                                      | `create_page`, `publish_page`  |
+| A page    | A responsive layout of blocks with a link in bio, a business card, a menu, a form, a shop, an event. Live in a minute, no upkeep, and it's what goes in a bio, on a QR code or in WhatsApp.                                                | `create_page`, `publish_page`  |
 | A website | A full site of several pages you write in HTML, at `{slug}.zixip.app` or their own domain: they ask for a website, need several pages (services, about, gallery, contact), want their own domain, or want a business site found on Google. | `site_kit`, then `deploy_site` |
 
 When a business asks for "a page" or "a site" and it's unclear, make their business page first:
@@ -123,7 +160,9 @@ emailed at 80% and 100% of every limit.
 
 To build a business website, call `site_kit` first (`category` from `whoami`): it returns a designed
 responsive template, the theme for that kind of business, free photos, a favicon emoji to start
-from (use the business's logo when it has one) and a checklist. Fill every
+from (use the business's logo when it has one) and a checklist. Set the
+template's hero position to keep the photo subject in view on phones and desktops, and its Zixip
+accent color to the brand for booking and checkout. Fill every
 `{{…}}` with the person's real details (never invented reviews, prices or hours), then `deploy_site`.
 
 Hosted forms use Zixip.forSite() or Zixip.attachForms(). A successful public submission returns an acknowledgement. Confirm submitted contact details before updating an existing CRM address. Private site forms require a signed-in workspace member. For a private hosted site, share its address. Each visitor signs in with their own workspace account, including on the Free plan.
@@ -136,11 +175,12 @@ Hosted forms use Zixip.forSite() or Zixip.attachForms(). A successful public sub
 - `remove_custom_domain` breaks every address on that domain, printed QR codes included:
   confirm first.
 - `create_webhook` sends contact details to an address: only use one the person gave you.
+  Ask before `delete_webhook`.
 
 ## Team
 
 - Only with a key made with “Claude can manage the team”. `list_team` shows members, open
-  invitations and seats. `invite_member` emails the invitation (admin, editor or viewer); only
+  invitations and seats. `invite_member` emails the invitation (admin, editor, sales or viewer); only
   invite an address the person gave you, and confirm the role.
 - `change_member_role` and `remove_member` act at once: name who and get a yes first. Owners,
   and the person you act for, can only be changed in the dashboard (`forbidden` says so).
@@ -148,5 +188,9 @@ Hosted forms use Zixip.forSite() or Zixip.attachForms(). A successful public sub
 
 ## Limits
 
-- A limit or plan error (`limit_reached`, `entitlement_required`) means the plan is full or
-  doesn't include it. Say so and point to Settings → Plan; don't retry.
+- `entitlement_required` means the plan doesn't include it. `limit_reached` means a limit was
+  reached: read the message to see which, and don't retry.
+- When it is the plan's limit, say so and offer `whoami`'s `upgrade_url`. When that is null, an
+  Owner or Admin has to look at the plan in Zixip.
+- When it is an hourly or daily limit, or one for new workspaces, say so and when to try again.
+  Don't suggest an upgrade for it.
